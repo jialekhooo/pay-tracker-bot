@@ -91,6 +91,13 @@ smoke test. Repeat the restore test every few months.
 - **Errors and crashes (in-house)**: unhandled server errors and the app's MetricKit crash, hang, CPU,
   disk and slow-launch reports go to the `diagnostics` table (30 days, not linked to any account).
   Read them: `flyctl ssh console --app howmuch-ios -C "python -m howmuch_api.diagnostics"`.
+- **Telegram alerts (`howmuch_api/monitor.py`)**: a bot of its own (`HOWMUCH_ALERT_TELEGRAM_TOKEN`) messages
+  the developers about each new kind of server error, background-job fault or app crash (the same kind again
+  at most every 6 hours, at most 20 alerts a day), and sends a summary at about 9am Singapore time: accounts,
+  sync, Telegram, friends, notifications, requests, the slowest route and what went wrong. Counts and error
+  types only; emails, IDs and long numbers are scrubbed. It reaches accounts listed in `HOWMUCH_DEVELOPERS`
+  whose Telegram is linked to HowMuch, once they have pressed Start on the alerts bot. Check it by hand:
+  `flyctl ssh console --app howmuch-ios -C "python -m howmuch_api.monitor"` (add `--send` to send it now).
 - **Analytics**: App Store Connect → Analytics (downloads, sessions, retention, crashes from users who
   share analytics); Cloudflare → jialekhoo.com → Analytics & Logs (website traffic, no cookies or
   scripts); Search Console (search). The app itself has no analytics SDK, matching "No ads, no tracking".
@@ -106,7 +113,7 @@ a day server-wide.
 
 Production secrets live only in Fly (`flyctl secrets list --app howmuch-ios` shows names): APNs and
 APNs sandbox keys, Sign in with Apple key, Apple Maps key, Google and Microsoft OAuth clients, the Gmail
-token encryption key, the inbound email secret, the bot secret. Never in the repository: a scan of every
+token encryption key, the inbound email secret, the bot secret, the alerts bot token. Never in the repository: a scan of every
 file and all git history on 28 Nov 2026 found no keys or tokens, so nothing needed rotating.
 
 To rotate one: create the new key at its source (Apple Developer → Keys; Google Cloud / Microsoft Entra

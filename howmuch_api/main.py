@@ -13,7 +13,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .database import AppStorage,client_ip
 from . import privacy as privacy_policy
 from . import site
-from . import diagnostics,friends,telegram_link,schedule_link,pet_codes,auth,documents,push,accounts,calendar_feed,gmail_payments,travel,receipts,email_providers,live_activity,pay_in,store
+from . import diagnostics,monitor,friends,telegram_link,schedule_link,pet_codes,auth,documents,push,accounts,calendar_feed,gmail_payments,travel,receipts,email_providers,live_activity,pay_in,store
 
 logging.getLogger('httpx').setLevel(logging.WARNING)
 logging.getLogger('httpcore').setLevel(logging.WARNING)
@@ -27,13 +27,18 @@ SLOW_SECONDS=1.0
 async def lifespan(app):
     storage=AppStorage(os.environ.get('HOWMUCH_DB','/data/howmuch-ios.sqlite3'))
     diagnostics.ensure_schema(storage._conn)
+    monitor.ensure_schema(storage._conn)
     app.state.storage=storage
-    workers=[asyncio.create_task(travel.worker(storage)),asyncio.create_task(push.worker(storage)),asyncio.create_task(gmail_payments.poll_mailboxes(storage)),asyncio.create_task(accounts.retry_revocations(storage))]
+    # Faults logged anywhere in the service (background jobs too) reach the monitor, which alerts the developers.
+    alerts=monitor.ErrorLogHandler()
+    logging.getLogger().addHandler(alerts)
+    workers=[asyncio.create_task(monitor.worker(storage)),asyncio.create_task(travel.worker(storage)),asyncio.create_task(push.worker(storage)),asyncio.create_task(gmail_payments.poll_mailboxes(storage)),asyncio.create_task(accounts.retry_revocations(storage))]
     try:yield
     finally:
         for task in workers:task.cancel()
         for task in workers:
             with suppress(asyncio.CancelledError):await task
+        logging.getLogger().removeHandler(alerts)
         storage.close()
         del app.state.storage  # nothing may use a closed database
 
@@ -94,6 +99,7 @@ async def observe(request:Request,call_next):
             response=await call_next(request)
         except Exception as error:  # an unhandled fault: record it, and answer with the right error page
             route=_route(request,path if not _is_api(path) else 'unmatched')
+            monitor.mark_noted(error)  # recorded just below, so the log handler doesn't count it again
             log.exception('error %s %s',request.method,route)
             storage=getattr(request.app.state,'storage',None)
             if storage is not None:
@@ -103,6 +109,7 @@ async def observe(request:Request,call_next):
     seconds=time.perf_counter()-start
     route=_route(request)
     if path!='/healthz' or response.status_code!=200:
+        monitor.record_timing(f'{request.method} {route}',seconds*1000,response.status_code)
         level=logging.WARNING if response.status_code>=500 or seconds>=SLOW_SECONDS else logging.INFO
         log.log(level,'%s %s %s %.0fms%s',request.method,route,response.status_code,seconds*1000,' slow' if seconds>=SLOW_SECONDS else '')
     return response
