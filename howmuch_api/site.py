@@ -14,7 +14,7 @@ from html import escape, unescape
 from pathlib import Path
 
 CONTACT = 'support@jialekhoo.com'
-TELEGRAM = 'jialekhoo'
+TELEGRAM = 'howmuchsupportbot'  # HowMuch Support: quick answers, and a relay to us (support_bot.py)
 APP_STORE = 'https://apps.apple.com/app/id6830079731'
 TERMS = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/'
 SITE = 'https://howmuch.jialekhoo.com'
@@ -445,7 +445,7 @@ SUPPORT_BODY = f"""
 
 <section aria-labelledby="contact">
  <div class="head">{icon('chat')}<h2 id="contact">Contact us</h2></div>
- <p>For any issue, message <a href="https://t.me/{TELEGRAM}">@{TELEGRAM}</a> on Telegram or email <a href="mailto:{CONTACT}?subject=HowMuch%20support">{CONTACT}</a>. We reply within 7 days, usually sooner.</p>
+ <p>For any issue, message <a href="https://t.me/{TELEGRAM}">@{TELEGRAM}</a> on Telegram (it also answers common questions straight away) or email <a href="mailto:{CONTACT}?subject=HowMuch%20support">{CONTACT}</a>. We reply within 7 days, usually sooner.</p>
  <p>It helps to include the app version (at the bottom of Settings), your iPhone model and iOS version, and the steps that led to the problem. A screenshot helps too.</p>
  <p class="note">Please never send passwords, app passwords or full bank statements. We will never ask for them.</p>
 </section>
@@ -496,10 +496,23 @@ SUPPORT_BODY = f"""
 """
 
 
+def _text(fragment: str) -> str:
+    return unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', fragment))).strip()
+
+
+def faq_items(body: str) -> list[tuple[str, str]]:
+    """The support page's questions and answers as plain text, links written out, for the support bot."""
+    def written_out(match) -> str:
+        href, label = match.group(1), _text(match.group(2))
+        url = SITE + href if href.startswith('/') else href
+        return label if url.split('//')[-1] == label else f'{label} ({url})'
+    return [(_text(q), _text(re.sub(r'<a href="([^"]+)">(.*?)</a>', written_out, a)))
+            for q, a in re.findall(r'<details><summary>(.*?)</summary>(.*?)</details>', body, flags=re.S)]
+
+
 def faq_json_ld(body: str) -> str:
     """FAQPage data for search and answer engines, read from the page's own questions so the two never differ."""
-    def text(fragment: str) -> str:
-        return unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', fragment))).strip()
+    text = _text
     questions = [{'@type': 'Question', 'name': text(q), 'acceptedAnswer': {'@type': 'Answer', 'text': text(a)}}
                  for q, a in re.findall(r'<details><summary>(.*?)</summary>(.*?)</details>', body, flags=re.S)]
     data = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': questions}

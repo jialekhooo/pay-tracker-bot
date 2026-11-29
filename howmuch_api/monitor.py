@@ -1,4 +1,4 @@
-"""Error alerts and a morning summary for the developers, sent by HowMuch's own alerts bot on Telegram.
+"""Error alerts and a morning summary for the developers, sent by HowMuch Support (@howmuchsupportbot) on Telegram.
 
 Works like SmartSpend's monitor:
 - A new kind of problem (an unhandled server error, a fault logged by a background job, or a crash report from the
@@ -9,7 +9,8 @@ Works like SmartSpend's monitor:
 Only counts, routes and error types are sent: never anyone's name, email, shifts or pay. Messages are scrubbed of
 email addresses, long numbers and IDs before they are kept.
 
-Bot: HOWMUCH_ALERT_TELEGRAM_TOKEN (a bot of its own, so alerts don't mix with the HowMuch bot's messages).
+Bot: HOWMUCH_ALERT_TELEGRAM_TOKEN (a bot of its own, so alerts don't mix with the HowMuch bot's messages). The same
+bot is HowMuch's support bot for users (support_bot.py).
 Who gets them: accounts in HOWMUCH_DEVELOPERS whose Telegram is linked to HowMuch. A private chat's id is the
 person's own Telegram id, the same with every bot, so pressing Start on the alerts bot is all it needs.
 Without the token nothing is sent. Check by hand:
@@ -281,17 +282,23 @@ def developer_chats(db: sqlite3.Connection) -> list[int]:
     return [row['telegram_user_id'] for row in rows if developer(row)]
 
 
-async def send(chat: int, text: str) -> bool:
+async def call(method: str, **params):
+    """One Bot API call with the alerts bot. Returns Telegram's result, or None if it failed."""
     try:
         async with httpx.AsyncClient(timeout=10) as client:
-            response = await client.post(f'https://api.telegram.org/bot{token()}/sendMessage', json={
-                'chat_id': chat, 'text': text, 'parse_mode': 'HTML', 'disable_web_page_preview': True})
+            response = await client.post(f'https://api.telegram.org/bot{token()}/{method}', json=params)
     except httpx.HTTPError as error:
-        log.warning('monitor: Telegram unreachable (%s)', type(error).__name__)  # never the URL: it holds the token
-        return False
+        log.warning('monitor: Telegram unreachable for %s (%s)', method, type(error).__name__)  # never the URL: it holds the token
+        return None
     if response.status_code != 200:
-        log.warning('monitor: Telegram answered %s', response.status_code)
-    return response.status_code == 200
+        log.warning('monitor: Telegram answered %s to %s', response.status_code, method)
+        return None
+    result = response.json().get('result')
+    return True if result is None else result
+
+
+async def send(chat: int, text: str) -> bool:
+    return await call('sendMessage', chat_id=chat, text=text, parse_mode='HTML', disable_web_page_preview=True) is not None
 
 
 async def tell_developers(db: sqlite3.Connection, text: str) -> int:

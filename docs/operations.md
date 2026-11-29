@@ -98,6 +98,11 @@ smoke test. Repeat the restore test every few months.
   types only; emails, IDs and long numbers are scrubbed. It reaches accounts listed in `HOWMUCH_DEVELOPERS`
   whose Telegram is linked to HowMuch, once they have pressed Start on the alerts bot. Check it by hand:
   `flyctl ssh console --app howmuch-ios -C "python -m howmuch_api.monitor"` (add `--send` to send it now).
+- **Support bot (`howmuch_api/support_bot.py`)**: the same bot is @howmuchsupportbot, the support contact on the
+  website and privacy page. /start shows the support page's questions as buttons. Anything else people send is
+  copied to the developers' chat with who sent it; reply to it and the bot sends your reply back (👍 means it was
+  delivered). /summary sends the morning summary now. Telegram calls `/v1/support/telegram` (webhook set at every
+  start-up, secret derived from the token). Only the routing is kept (`support_threads`, 90 days), never messages.
 - **Analytics**: App Store Connect → Analytics (downloads, sessions, retention, crashes from users who
   share analytics); Cloudflare → jialekhoo.com → Analytics & Logs (website traffic, no cookies or
   scripts); Search Console (search). The app itself has no analytics SDK, matching "No ads, no tracking".

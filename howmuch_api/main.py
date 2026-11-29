@@ -13,7 +13,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from .database import AppStorage,client_ip
 from . import privacy as privacy_policy
 from . import site
-from . import diagnostics,monitor,friends,telegram_link,schedule_link,pet_codes,auth,documents,push,accounts,calendar_feed,gmail_payments,travel,receipts,email_providers,live_activity,pay_in,store
+from . import diagnostics,monitor,support_bot,friends,telegram_link,schedule_link,pet_codes,auth,documents,push,accounts,calendar_feed,gmail_payments,travel,receipts,email_providers,live_activity,pay_in,store
 
 logging.getLogger('httpx').setLevel(logging.WARNING)
 logging.getLogger('httpcore').setLevel(logging.WARNING)
@@ -28,11 +28,12 @@ async def lifespan(app):
     storage=AppStorage(os.environ.get('HOWMUCH_DB','/data/howmuch-ios.sqlite3'))
     diagnostics.ensure_schema(storage._conn)
     monitor.ensure_schema(storage._conn)
+    support_bot.ensure_schema(storage._conn)
     app.state.storage=storage
     # Faults logged anywhere in the service (background jobs too) reach the monitor, which alerts the developers.
     alerts=monitor.ErrorLogHandler()
     logging.getLogger().addHandler(alerts)
-    workers=[asyncio.create_task(monitor.worker(storage)),asyncio.create_task(travel.worker(storage)),asyncio.create_task(push.worker(storage)),asyncio.create_task(gmail_payments.poll_mailboxes(storage)),asyncio.create_task(accounts.retry_revocations(storage))]
+    workers=[asyncio.create_task(monitor.worker(storage)),asyncio.create_task(support_bot.register()),asyncio.create_task(travel.worker(storage)),asyncio.create_task(push.worker(storage)),asyncio.create_task(gmail_payments.poll_mailboxes(storage)),asyncio.create_task(accounts.retry_revocations(storage))]
     try:yield
     finally:
         for task in workers:task.cancel()
@@ -61,6 +62,7 @@ app.include_router(telegram_link.router,prefix='/v1')
 app.include_router(schedule_link.router,prefix='/v1')
 app.include_router(friends.router,prefix='/v1')
 app.include_router(diagnostics.router,prefix='/v1')
+app.include_router(support_bot.router,prefix='/v1')
 app.include_router(friends.page)
 app.include_router(calendar_feed.router)
 

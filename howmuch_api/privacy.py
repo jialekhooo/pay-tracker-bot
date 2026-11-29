@@ -1,7 +1,7 @@
 """The public privacy policy at /privacy, in the website's shared look (site.py)."""
 from .site import CONTACT, TELEGRAM, icon, page, stage
 
-UPDATED = '27 November 2026'
+UPDATED = '29 November 2026'
 
 BODY = f"""
 <div class="hero">
@@ -89,6 +89,8 @@ BODY = f"""
  <details><summary>Telegram bot</summary>
   <p>If you use @paytracker1_bot, your messages pass through Telegram, and the bot stores your Telegram ID and the shifts you send it. If you link it to HowMuch, we also store your Telegram user ID and username, and the bot can add shifts to your account and read what is owed and what is coming up. A schedule key created in the bot can only reach shifts in that account, and you can revoke it.</p>
   <p>You can unlink in Settings. The bot keeps its own records, so deleting your HowMuch account does not delete them. Use /clear in the bot, or email us.</p></details>
+ <details><summary>Support on Telegram</summary>
+  <p>If you message @{TELEGRAM}, your message, first name and username pass through Telegram to us so we can reply. Our server doesn't keep the messages: it keeps only which of our copies came from your chat, for 90 days, so our replies reach you. Telegram keeps the chat itself, and you can delete it there.</p></details>
 </section>
 
 <section aria-labelledby="google">
