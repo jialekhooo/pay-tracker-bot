@@ -78,7 +78,7 @@ async def test_a_new_server_error_alerts_the_developer_once_then_again_after_six
         diagnostics.record_server_error(db, 'POST /v1/documents', error)
     await monitor.run_once(db, at(8) + 7 * 3600)
     alerts = [text for _, text in sent if text.startswith('<b>HowMuch server')]  # the morning summary went too
-    assert len(alerts) == 2 and 'error again' in alerts[1] and 'Seen 3 times since 29 Nov' in alerts[1]
+    assert len(alerts) == 2 and 'error again' in alerts[1] and 'Seen 3 times since ' in alerts[1]  # since when it was first recorded
 
 
 async def test_app_crashes_alert_but_hangs_wait_for_the_summary(db, sent):
