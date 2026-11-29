@@ -1,7 +1,7 @@
 """The public privacy policy at /privacy, in the website's shared look (site.py)."""
 from .site import CONTACT, TELEGRAM, icon, page, stage
 
-UPDATED = '29 November 2026'
+UPDATED = '30 November 2026'
 
 BODY = f"""
 <div class="hero">
@@ -57,6 +57,7 @@ BODY = f"""
   </tbody>
  </table>
  <p class="note">Importing earlier work records from a CSV file is optional. Anything you import becomes part of your HowMuch account.</p>
+ <p><strong>Crash and performance reports.</strong> When the app crashes, freezes, starts slowly or uses too much battery or storage, your iPhone prepares a diagnostic report (Apple&rsquo;s MetricKit), and HowMuch sends it to our server with the app version and iPhone model. These reports are sent without your account, so they aren&rsquo;t linked to you, and they contain no shifts, pay or other records. We use them only to find and fix problems, and no one else sees them.</p>
 </section>
 
 <section aria-labelledby="optional">
@@ -142,6 +143,7 @@ BODY = f"""
    <tr><td>Account and work records</td><td>Until you remove them or delete your account</td></tr>
    <tr><td>Unattached receipt photos</td><td>One day</td></tr>
    <tr><td>Sign-in sessions</td><td>30 days after your last refresh</td></tr>
+   <tr><td>Crash and performance reports</td><td>30 days</td></tr>
    <tr><td>Rate-limit counters</td><td>About 10 minutes, using a one-way hash of your IP address</td></tr>
    <tr><td>Server backups</td><td>Normally about 5 days, so deleted data can remain in a backup until then</td></tr>
   </tbody>

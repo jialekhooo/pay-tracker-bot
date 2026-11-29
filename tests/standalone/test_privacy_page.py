@@ -8,7 +8,7 @@ def test_policy_keeps_the_required_statements():
     page = privacy.PAGE
     for text in ('Google API Services User Data Policy', 'Limited Use requirements', 'not used to train AI models',
                  'Delete account', 'advertising or analytics', 'App Store purchases', 'signed record of the purchase', 'Friends never see your shifts', 'Job briefs', 'Cloudflare',
-                 privacy.CONTACT, 'https://t.me/howmuchsupportbot', '@howmuchsupportbot', 'Support on Telegram', privacy.UPDATED):
+                 privacy.CONTACT, 'https://t.me/howmuchsupportbot', '@howmuchsupportbot', 'Support on Telegram', 'Crash and performance reports', privacy.UPDATED):
         assert text in page, text
 
 
