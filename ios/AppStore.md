@@ -81,6 +81,10 @@ invented details); Apple rejects screenshots that misrepresent the app, so use i
 only if every screen is checked against the real app first. iPad screenshots are
 not needed (iPhone only). Apple scales the 6.9" set for smaller iPhones.
 
+**Personal site (jialekhoo.com, updated 30 Nov 2026):** the HowMuch card shows the current Overview, Earnings,
+Calendar and Penny screens, the same captures as the HowMuch website (`howmuch_api/static/screens/`), resized to
+460 × 1000 in `Personal Web/img/hm-*.jpg`. The old welcome and Profile photos were dropped from the card.
+
 ## App Privacy (nutrition label)
 
 Tracking: **No**. For each type below: *Linked to the user*, purpose *App Functionality*, not used for tracking.
